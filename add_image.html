@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Image</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .preview {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        
+        .preview h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .image-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .image-item img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .image-info {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .image-info p {
+            margin-bottom: 5px;
+        }
+        
+        .delete-btn {
+            background: #ff6b6b;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-top: 10px;
+            width: auto;
+        }
+        
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Add Image</h1>
+        
+        <form id="imageForm">
+            <div class="form-group">
+                <label for="imageName">Image Name:</label>
+                <input type="text" id="imageName" placeholder="Enter image name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="imageFile">Select Image:</label>
+                <input type="file" id="imageFile" accept="image/*" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="imageDescription">Description:</label>
+                <textarea id="imageDescription" placeholder="Enter image description (optional)"></textarea>
+            </div>
+            
+            <button type="submit">Add Image</button>
+        </form>
+        
+        <div class="preview" id="previewSection" style="display: none;">
+            <h2>Added Images</h2>
+            <div id="imagesList"></div>
+        </div>
+    </div>
+    
+    <script>
+        const imageForm = document.getElementById('imageForm');
+        const imagesList = document.getElementById('imagesList');
+        const previewSection = document.getElementById('previewSection');
+        let images = JSON.parse(localStorage.getItem('images')) || [];
+        
+        function displayImages() {
+            imagesList.innerHTML = '';
+            
+            if (images.length === 0) {
+                previewSection.style.display = 'none';
+                return;
+            }
+            
+            previewSection.style.display = 'block';
+            
+            images.forEach((image, index) => {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                imageItem.innerHTML = `
+                    <img src="${image.data}" alt="${image.name}">
+                    <div class="image-info">
+                        <p><strong>Name:</strong> ${image.name}</p>
+                        ${image.description ? `<p><strong>Description:</strong> ${image.description}</p>` : ''}
+                    </div>
+                    <button class="delete-btn" onclick="deleteImage(${index})">Delete</button>
+                `;
+                imagesList.appendChild(imageItem);
+            });
+        }
+        
+        imageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('imageName').value;
+            const description = document.getElementById('imageDescription').value;
+            const file = document.getElementById('imageFile').files[0];
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                images.push({
+                    name: name,
+                    description: description,
+                    data: event.target.result
+                });
+                
+                localStorage.setItem('images', JSON.stringify(images));
+                displayImages();
+                imageForm.reset();
+            };
+            
+            reader.readAsDataURL(file);
+        });
+        
+        function deleteImage(index) {
+            images.splice(index, 1);
+            localStorage.setItem('images', JSON.stringify(images));
+            displayImages();
+        }
+        
+        // Display images on page load
+        displayImages();
+    </script>
+</body>
+</html>
